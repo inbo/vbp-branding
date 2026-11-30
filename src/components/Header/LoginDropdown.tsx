@@ -45,9 +45,15 @@ const loginItems = (
  * Must be rendered inside a `VBPAuthProviderWrapper`.
  */
 export function useLoginItems() {
-  const { isAuthenticated, login, logout, userId } = useVBPAuth();
+  const { isAuthenticated, isLoading, login, logout, userId } = useVBPAuth();
   return {
     isAuthenticated,
+    /** Shared with the portal banner, for the e2e tests */
+    authState: isLoading
+      ? "loading"
+      : isAuthenticated
+        ? "signed-in"
+        : "signed-out",
     items: loginItems(
       isAuthenticated,
       userId,
@@ -58,7 +64,7 @@ export function useLoginItems() {
 }
 
 export function LoginDropDown() {
-  const { isAuthenticated, items } = useLoginItems();
+  const { isAuthenticated, authState, items } = useLoginItems();
   return (
     <Menu
       trigger="hover"
@@ -72,6 +78,8 @@ export function LoginDropDown() {
           href="#"
           className={`${classes.menuLink} ${classes.iconLink} ${classes.LanguageDropDownTarget} ${isAuthenticated ? classes.loggedIn : classes.loggedOut}`}
           onClick={(event) => event.preventDefault()}
+          data-testid="auth-menu"
+          data-auth-state={authState}
         >
           <FontAwesomeIcon
             className={classes.loginUserIcon}
@@ -84,7 +92,11 @@ export function LoginDropDown() {
       >
         {items.map((item, i) =>
           item ? (
-            <MenuDropDownItem key={item.id} {...item} />
+            <MenuDropDownItem
+              key={item.id}
+              testId={`auth-${item.id}`}
+              {...item}
+            />
           ) : (
             <Divider key={`divider-${i}`} />
           ),

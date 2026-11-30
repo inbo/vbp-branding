@@ -18,16 +18,29 @@ import { useVBPLocale, SUPPORTED_LOCALE } from "../I18n/VBPIntlProvider";
 export function BurgerIcons() {
   const [open, setOpen] = useState<string | null>(null);
   const [locale, setLocale] = useVBPLocale();
-  const { isAuthenticated, items: loginMenuItems } = useLoginItems();
+  const { isAuthenticated, authState, items: loginMenuItems } = useLoginItems();
 
-  const rows = (items: typeof loginMenuItems | typeof HELP_ITEMS) =>
+  // Test ids differ from the desktop menu's, which is in the page too
+  const rows = (
+    items: typeof loginMenuItems | typeof HELP_ITEMS,
+    testIdPrefix?: string,
+  ) =>
     items.flatMap((item) =>
-      item ? [<MenuDropDownItem key={item.id} plain {...item} />] : [],
+      item
+        ? [
+            <MenuDropDownItem
+              key={item.id}
+              plain
+              testId={testIdPrefix && `${testIdPrefix}-${item.id}`}
+              {...item}
+            />,
+          ]
+        : [],
     );
 
   const panels: Record<string, React.ReactNode> = {
     help: rows(HELP_ITEMS),
-    login: rows(loginMenuItems),
+    login: rows(loginMenuItems, "burger-auth"),
     language: [
       { value: SUPPORTED_LOCALE.NL, label: "Nederlands" },
       { value: SUPPORTED_LOCALE.EN, label: "English" },
@@ -57,6 +70,8 @@ export function BurgerIcons() {
         <a
           className={`${classes.menuLink} ${classes.iconLink} ${classes.LanguageDropDownTarget} ${isAuthenticated ? classes.loggedIn : classes.loggedOut}`}
           onClick={() => toggle("login")}
+          data-testid="burger-auth-menu"
+          data-auth-state={authState}
         >
           <FontAwesomeIcon icon={isAuthenticated ? faUser : faUserXmark} />
         </a>

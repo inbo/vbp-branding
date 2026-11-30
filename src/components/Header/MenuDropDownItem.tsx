@@ -14,6 +14,8 @@ interface MenuDropDownItemProps {
   className?: string;
   /** render as a plain row (outside a Menu context, e.g. inside an Accordion) */
   plain?: boolean;
+  /** data-testid for the e2e tests, shared with the portal banner */
+  testId?: string;
 }
 export function MenuDropDownItem({
   id,
@@ -22,6 +24,7 @@ export function MenuDropDownItem({
   icon,
   className = "",
   plain = false,
+  testId,
 }: MenuDropDownItemProps) {
   const intl = useIntl();
   const link = (
@@ -32,7 +35,11 @@ export function MenuDropDownItem({
   );
   if (plain) {
     return (
-      <div id={id} className={`${className} ${classes.menuDropDownItem}`}>
+      <div
+        id={id}
+        data-testid={testId}
+        className={`${className} ${classes.menuDropDownItem}`}
+      >
         {link}
       </div>
     );
@@ -42,6 +49,7 @@ export function MenuDropDownItem({
     <Menu.Item
       key={id}
       id={id}
+      data-testid={testId}
       className={`${className} ${classes.menuDropDownItem}`}
     >
       {link}
