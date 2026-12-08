@@ -16,6 +16,7 @@
       "default": "./dist/auth.mjs"
     },
     "./styles": "./dist/index.css",
+    "./logo.svg": "./dist/logo.svg",
     "./favicon.svg": "./dist/favicon.svg",
     "./favicon.ico": "./dist/favicon.ico",
     "./dist/index.css": "./dist/index.css",
@@ -26,7 +27,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "vite build && npm run build:sw && cp src/static/favicon.svg src/static/favicon.ico dist/",
+    "build": "vite build && npm run build:sw && cp src/static/logo.svg src/static/favicon.svg src/static/favicon.ico dist/",
     "dev": "vite build --watch",
     "build:sw": "esbuild src/components/auth/service-worker.ts --bundle --minify --format=iife --target=es2020 --outfile=dist/service-worker.js",
     "test": "vitest run"
