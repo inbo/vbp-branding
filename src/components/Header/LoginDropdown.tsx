@@ -7,6 +7,7 @@ import {
   faIdBadge,
   faListCheck,
   faMap,
+  faPalette,
   faRightFromBracket,
   faRightToBracket,
   faUser,
@@ -18,6 +19,9 @@ import { MenuDropDownItem } from "./MenuDropDownItem";
 import { useVBPAuth } from "../auth/VBPAuthProvider";
 import { loginArgsForClick } from "../auth/auth-client";
 
+/** The colour scheme lives in the browser: for everyone, logged in or not */
+const colorsItem = { id: "colors", url: "/my-profile/colors.html", icon: faPalette };
+
 const loginItems = (
   isAuthenticated: boolean,
   userId: string | null,
@@ -26,6 +30,7 @@ const loginItems = (
   isAuthenticated
     ? [
         { id: "my-profile", url: "/my-profile.html", icon: faIdBadge },
+        colorsItem,
         null,
         { id: "my-lists", url: "/lists/my-lists", icon: faListCheck },
         {
@@ -38,7 +43,7 @@ const loginItems = (
         null,
         { id: "logout", onClick: onAuthClick, icon: faRightFromBracket },
       ]
-    : [{ id: "login", onClick: onAuthClick, icon: faRightToBracket }];
+    : [{ id: "login", onClick: onAuthClick, icon: faRightToBracket }, colorsItem];
 
 /**
  * Auth state and the login/logout menu entries, straight from the auth context.
