@@ -7,6 +7,7 @@ import {
     THEME_COLORS,
     THEME_MODES,
     themeVariables,
+    gridVariables,
     type ModeSetting,
     type ThemeColors,
     type ThemeMode,
@@ -107,9 +108,14 @@ export function modeVariables(
     settings: ThemeSettings,
     mode: ThemeMode,
 ): Record<string, string> {
-    return hasDefaultColors(settings, mode)
-        ? {}
-        : themeVariables(settings[mode].colors);
+    if (hasDefaultColors(settings, mode)) {
+        return {};
+    }
+    const { colors, preset } = settings[mode];
+    return {
+        ...themeVariables(colors),
+        ...gridVariables(colors, mode, PRESETS.find((p) => p.id === preset)),
+    };
 }
 
 export function isDefault(settings: ThemeSettings): boolean {

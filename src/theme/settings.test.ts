@@ -63,12 +63,15 @@ describe("theme settings", () => {
         expect(root().getAttribute("data-bs-theme")).toBe("dark");
         // The default dark colours come from the stylesheets
         expect(variable("--vbp-primary")).toBe("");
+        // and so are the grid overlay colours
+        expect(variable("--vbp-grid-step-0")).toBe("");
     });
 
     test("a preset is stored for both modes", () => {
         saveSettings(seaSettings("light"));
         expect(loadSettings()).toEqual(seaSettings("light"));
         expect(variable("--vbp-primary")).toBe(sea.colors.primary);
+        expect(variable("--vbp-grid-step-5")).toBe(sea.grid![5]);
         applySettings({ ...seaSettings("dark") });
         expect(variable("--vbp-primary")).toBe(sea.dark.primary);
     });

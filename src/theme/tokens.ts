@@ -81,6 +81,9 @@ export function pageBackgrounds(mode: ThemeMode): string[] {
     return [...new Set([neutrals["body-bg"], neutrals.surface])];
 }
 
+/** Number of colour classes of the biocache hub's occurrence grid cells */
+export const GRID_STEPS = 6;
+
 export interface ThemePreset {
     /** Also the i18n key suffix: theme.preset.<id> */
     id: string;
@@ -90,6 +93,11 @@ export interface ThemePreset {
     colors: ThemeColors;
     /** Colours in dark mode: lighter shades, readable on the dark page */
     dark: ThemeColors;
+    /**
+     * Colours of the occurrence grid cells on biocache maps, from low to high
+     * counts, in both modes (the map stays light).
+     */
+    grid: string[];
 }
 
 export const PRESETS: ThemePreset[] = [
@@ -103,6 +111,8 @@ export const PRESETS: ThemePreset[] = [
             link: "#ec8fbd",
             "link-hover": "#9dbde6",
         },
+        // A ramp of the INBO blue (secondary)
+        grid: gridRamp(parseHex(DEFAULT_COLORS.secondary)!),
     },
     {
         id: "forest",
@@ -119,6 +129,8 @@ export const PRESETS: ThemePreset[] = [
             link: "#81c784",
             "link-hover": "#a5d6a7",
         },
+        // ColorBrewer Greens
+        grid: ["#edf8e9", "#c7e9c0", "#a1d99b", "#74c476", "#31a354", "#006d2c"],
     },
     {
         id: "sea",
@@ -135,6 +147,8 @@ export const PRESETS: ThemePreset[] = [
             link: "#6cb8e8",
             "link-hover": "#9ccff0",
         },
+        // ColorBrewer Blues
+        grid: ["#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#3182bd", "#08519c"],
     },
     {
         id: "heath",
@@ -151,6 +165,8 @@ export const PRESETS: ThemePreset[] = [
             link: "#c3a1e8",
             "link-hover": "#e0a3bf",
         },
+        // ColorBrewer Purples
+        grid: ["#f2f0f7", "#dadaeb", "#bcbddc", "#9e9ac8", "#756bb1", "#54278f"],
     },
     {
         // Okabe-Ito colours, distinguishable with colour vision deficiencies
@@ -168,6 +184,8 @@ export const PRESETS: ThemePreset[] = [
             link: "#56b4e9",
             "link-hover": "#f0e442",
         },
+        // viridis, readable with colour vision deficiencies
+        grid: ["#fde725", "#7ad151", "#22a884", "#2a788e", "#414487", "#440154"],
     },
     {
         id: "high-contrast",
@@ -184,6 +202,8 @@ export const PRESETS: ThemePreset[] = [
             link: "#ffff00",
             "link-hover": "#00ffff",
         },
+        // inferno, strong steps in lightness
+        grid: ["#fcffa4", "#fac228", "#f57d15", "#d44842", "#9f2a63", "#65156e"],
     },
 ];
 
@@ -304,6 +324,47 @@ export function themeVariables(colors: ThemeColors): Record<string, string> {
     return variables;
 }
 
+/**
+ * Grid cell colours from one colour: a light tint via the colour to a dark
+ * shade of it, the same ramp the biocache hub makes of a configured
+ * map.gridLayers.colour.
+ */
+export function gridRamp(primary: Rgb): string[] {
+    const classes = GRID_STEPS;
+    const baseIndex = Math.round((classes - 1) * 0.6);
+    const lightestTint = 0.12;
+    const darkestShade = 0.6;
+    return Array.from({ length: classes }, (_, index) => {
+        const channel = (value: number) =>
+            index <= baseIndex
+                ? 255 - (255 - value) * (lightestTint + ((1 - lightestTint) * index) / baseIndex)
+                : value * (1 - (darkestShade * (index - baseIndex)) / (classes - 1 - baseIndex));
+        return toHex({ r: channel(primary.r), g: channel(primary.g), b: channel(primary.b) });
+    });
+}
+
+/**
+ * The css variables of the grid cell colours, --vbp-grid-step-<n>: the
+ * preset's ramp while its colours are unchanged, else a ramp of the primary
+ * colour. The portal maps them on the hub's --biocache-hub-grid-step-<n>;
+ * without a theme they are the INBO preset's ramp (defaultVariables).
+ */
+export function gridVariables(
+    colors: ThemeColors,
+    mode: ThemeMode,
+    preset?: ThemePreset,
+): Record<string, string> {
+    const ramp =
+        preset && sameColors(colors, presetColors(preset, mode))
+            ? preset.grid
+            : gridRamp(parseHex(colors.primary) ?? parseHex(DEFAULT_COLORS.primary)!);
+    return gridStepVariables(ramp);
+}
+
+function gridStepVariables(ramp: string[]): Record<string, string> {
+    return Object.fromEntries(ramp.map((color, index) => [`--vbp-grid-step-${index}`, color]));
+}
+
 export function sameColors(a: ThemeColors, b: ThemeColors): boolean {
     return THEME_COLORS.every(
         (name) => normalizeHex(a[name]) === normalizeHex(b[name]),
@@ -333,7 +394,7 @@ export function defaultVariables(mode: ThemeMode): Record<string, string> {
     for (const [name, value] of Object.entries(LOGO_DEFAULTS[mode])) {
         variables[`--vbp-${name}`] = value;
     }
-    return variables;
+    return { ...variables, ...gridStepVariables(PRESETS[0].grid) };
 }
 
 function scssMap(values: Record<string, string>, indent = "    "): string {
@@ -363,6 +424,7 @@ export function themeDefaultsScss(): string {
         `$vbp-dark-default-on-colors: ${scssMap(
             Object.fromEntries(BACKGROUND_COLORS.map((name) => [name, dark[`--vbp-on-${name}`]])),
         )};`,
+        `$vbp-grid-defaults: (${PRESETS[0].grid.join(", ")});`,
         `$vbp-logo-defaults: (`,
         ...THEME_MODES.map((mode) => `    "${mode}": ${scssMap(LOGO_DEFAULTS[mode], "        ")},`),
         `);`,

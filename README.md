@@ -170,6 +170,12 @@ Mantine's colours then follow the `--vbp-*` css variables: the defaults of
 each mode come from the tokens, a chosen theme overrides them. The mode is
 chosen on the portal's profile page only: the manager never writes it.
 
+A theme also sets the colours of the occurrence grid cells on the biocache
+maps, `--vbp-grid-step-0` to `-5` (light to dark): a preset's own ramp
+(`grid`), or for custom colours a ramp of the primary colour. The default
+(INBO) theme uses a ramp of its blue secondary colour. The portal maps them on
+the hub's `--biocache-hub-grid-step-<n>`.
+
 ### Components
 
 This project additionaly provides several high-level components that are leveraged across multiple ALA applications, and can be utilised in your own project.

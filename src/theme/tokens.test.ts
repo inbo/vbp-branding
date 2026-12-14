@@ -3,6 +3,10 @@ import { describe, expect, test } from "vitest";
 import {
     BACKGROUND_COLORS,
     contrastRatio,
+    GRID_STEPS,
+    gridRamp,
+    gridVariables,
+    luminance,
     DEFAULT_COLORS,
     defaultVariables,
     logoBirdColor,
@@ -127,5 +131,43 @@ describe("logo", () => {
     test("the bird stands out on a very dark flower", () => {
         const black = { r: 0, g: 0, b: 0 };
         expect(contrastRatio(logoBirdColor(black), black)).toBeGreaterThan(MIN_CONTRAST_LARGE);
+    });
+});
+
+describe("grid overlay colours", () => {
+    const lightToDark = (ramp: string[]) =>
+        ramp.map((color) => luminance(parseHex(color)!)).every((l, i, all) => i === 0 || l < all[i - 1]);
+
+    test("every preset ramp has a colour per grid step, from light to dark", () => {
+        for (const preset of PRESETS) {
+            expect(preset.grid, preset.id).toHaveLength(GRID_STEPS);
+            expect(preset.grid!.every((c) => parseHex(c)), preset.id).toBe(true);
+            expect(lightToDark(preset.grid!), preset.id).toBe(true);
+        }
+    });
+
+    test("the default theme uses a ramp of the INBO blue, in both modes", () => {
+        expect(PRESETS[0].grid).toEqual(gridRamp(parseHex(DEFAULT_COLORS.secondary)!));
+        expect(PRESETS[0].grid[3]).toBe(DEFAULT_COLORS.secondary);
+        for (const mode of THEME_MODES) {
+            expect(defaultVariables(mode)["--vbp-grid-step-0"]).toBe(PRESETS[0].grid[0]);
+        }
+    });
+
+    test("custom colours get the hub's ramp of the primary colour", () => {
+        // the example of the biocache hub's _map.gsp for #c04384
+        const ramp = gridRamp(parseHex("#c04384")!);
+        expect(ramp[0]).toBe("#f7e8f0");
+        expect(ramp[5]).toBe("#4d1b35");
+        expect(lightToDark(ramp)).toBe(true);
+    });
+
+    test("a preset uses its ramp while its colours are unchanged", () => {
+        const sea = PRESETS.find((p) => p.id === "sea")!;
+        for (const mode of THEME_MODES) {
+            expect(gridVariables(presetColors(sea, mode), mode, sea)["--vbp-grid-step-0"]).toBe(sea.grid![0]);
+        }
+        const edited = { ...sea.colors, primary: "#c04384" };
+        expect(gridVariables(edited, "light", sea)["--vbp-grid-step-0"]).toBe("#f7e8f0");
     });
 });
