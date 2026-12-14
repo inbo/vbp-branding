@@ -3,6 +3,8 @@ import {
   VariantColorsResolver,
   defaultVariantColorsResolver,
 } from "@mantine/core";
+import { shades } from "./cssVariables";
+import { DEFAULT_COLORS } from "./tokens";
 
 export const mainShades: Record<string, number> = {
   flamingo: 4,
@@ -324,30 +326,12 @@ const colours: Record<string, MantineColorsTuple> = {
     "#656565",
     "#2d2d2d",
   ],
-  "vbp-primary": [
-    "#f6e4ed",
-    "#edc9dc",
-    "#e4aeca",
-    "#db94b9",
-    "#d279a7",
-    "#c95e96",
-    "#c04384",
-    "#903263",
-    "#602242",
-    "#301121",
-  ],
-  "vbp-secondary": [
-    "#e2e8f0",
-    "#c5d2e1",
-    "#a8bbd2",
-    "#8ca5c3",
-    "#6f8eb4",
-    "#5278a5",
-    "#356196",
-    "#284971",
-    "#1b314b",
-    "#0d1826",
-  ],
+  // The default theme colour (tokens.ts), Mantine follows a chosen one
+  // through css variables (cssVariables.ts)
+  "vbp-primary": shades(DEFAULT_COLORS.primary) as unknown as MantineColorsTuple,
+  // The default theme colour (tokens.ts), Mantine follows a chosen one
+  // through css variables (cssVariables.ts)
+  "vbp-secondary": shades(DEFAULT_COLORS.secondary) as unknown as MantineColorsTuple,
   "vbp-tertiary": [
     "#ede3e8",
     "#dcc6d2",
@@ -374,13 +358,19 @@ const colours: Record<string, MantineColorsTuple> = {
   ],
 };
 
+const onThemeColor = {
+  "vbp-primary": "var(--vbp-on-primary)",
+  "vbp-secondary": "var(--vbp-on-secondary)",
+};
+
 export const variantColorResolver: VariantColorsResolver = (input) => {
   const defaultResolvedColours = defaultVariantColorsResolver(input);
 
-  // ponytail: one hover pair for every variant, "ala" included
+  // ponytail: one hover pair for every variant, "ala" included. css
+  // variables, so the hover follows the colour theme and mode
   const hover = {
-    hover: colours["vbp-secondary"][6],
-    hoverColor: colours["vbp-secondary"][0],
+    hover: "var(--mantine-color-vbp-secondary-6)",
+    hoverColor: "var(--vbp-mantine-hover-color)",
   };
 
   // Add new variants support
@@ -389,6 +379,16 @@ export const variantColorResolver: VariantColorsResolver = (input) => {
       background: "var(--mantine-color-red-9)",
       color: "var(--mantine-color-white)",
       border: "none",
+      ...hover,
+    };
+  }
+
+  // Text on a filled theme colour, readable on any colour the theme picks
+  const color = input.color ?? input.theme.primaryColor;
+  if (input.variant === "filled" && color in onThemeColor) {
+    return {
+      ...defaultResolvedColours,
+      color: onThemeColor[color as keyof typeof onThemeColor],
       ...hover,
     };
   }

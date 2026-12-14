@@ -15,6 +15,11 @@
       "import": "./dist/auth.mjs",
       "default": "./dist/auth.mjs"
     },
+    "./theme": {
+      "types": "./dist/vbp-theme.d.ts",
+      "import": "./dist/vbp-theme.mjs",
+      "default": "./dist/vbp-theme.mjs"
+    },
     "./styles": "./dist/index.css",
     "./logo.svg": "./dist/logo.svg",
     "./favicon.svg": "./dist/favicon.svg",

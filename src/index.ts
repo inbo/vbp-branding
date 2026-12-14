@@ -14,6 +14,8 @@ export * from "./components/logos";
 
 export { theme } from "./theme";
 export { mainShades } from "./theme/colours";
+export { cssVariablesResolver } from "./theme/cssVariables";
+export { vbpColorSchemeManager } from "./theme/vbpTheme";
 
 export { VBPIntlProviderWrapper, useVBPLocale } from "./components/I18n/VBPIntlProvider";
 export { defaultMessages } from "./components/I18n";

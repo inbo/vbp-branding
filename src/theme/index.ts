@@ -5,6 +5,7 @@ import components from "./components";
 import colors, { variantColorResolver } from "./colours";
 
 import "./fonts.css";
+import "./vbpTheme.css";
 
 export const theme = createTheme({
   // Colour configutation

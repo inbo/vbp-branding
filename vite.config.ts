@@ -31,6 +31,8 @@ export default defineConfig({
         index: path.resolve(__dirname, "src/index.ts"),
         // React-free entry, see src/auth.ts
         auth: path.resolve(__dirname, "src/auth.ts"),
+        // React-free entry, see src/vbp-theme.ts
+        "vbp-theme": path.resolve(__dirname, "src/vbp-theme.ts"),
       },
       formats: ["es"],
       fileName: (_format, entryName) => `${entryName}.mjs`,

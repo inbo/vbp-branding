@@ -137,6 +137,39 @@ export default App;
 
 Don't forget to add the `@mantine/core/styles.css` import at the root of your application too!
 
+#### Colour theme and dark mode
+
+The VBP colour theme is defined once, in this package: presets, default
+colours, neutral colours per mode, logo colours (`src/theme/tokens.ts`), the
+user's choice stored in `localStorage` (`src/theme/settings.ts`) and the
+script that applies it before the page renders (`src/theme/init-script.js`).
+The React-free entry `@inbo/vbp-branding/theme` exports all of it; the portal
+(vlaams-biodiversiteitsportaal `branding/`) imports its theme code from there,
+generates its sass defaults with `themeDefaultsScss()` and inlines
+`themeInitHtml` in every page.
+
+A Mantine app inlines the init script in the `<head>` of its `index.html`
+(`themeInitScript`, e.g. from a Vite `transformIndexHtml` plugin) and gives
+`MantineProvider` the colour scheme manager and css variables, without
+`ColorSchemeScript` (that reads Mantine's own key):
+
+```tsx
+import { cssVariablesResolver, theme, vbpColorSchemeManager } from "@inbo/vbp-branding";
+
+const colorSchemeManager = vbpColorSchemeManager();
+
+<MantineProvider
+  theme={theme}
+  defaultColorScheme="light"
+  colorSchemeManager={colorSchemeManager}
+  cssVariablesResolver={cssVariablesResolver}
+>
+```
+
+Mantine's colours then follow the `--vbp-*` css variables: the defaults of
+each mode come from the tokens, a chosen theme overrides them. The mode is
+chosen on the portal's profile page only: the manager never writes it.
+
 ### Components
 
 This project additionaly provides several high-level components that are leveraged across multiple ALA applications, and can be utilised in your own project.

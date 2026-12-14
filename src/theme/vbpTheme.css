@@ -1,0 +1,25 @@
+/* The VBP logo follows the colour theme (variables from cssVariablesResolver,
+   or a stored theme, see vbpTheme.ts): the flower takes the primary colour,
+   while hovered the secondary. :root outranks the colourways in logo.svg. */
+:root .vbp-logo.plum {
+  --logo-body: var(--vbp-logo-body);
+  --logo-base: var(--vbp-logo-base);
+}
+
+:root .vbp-logo-hoverzone:hover .vbp-logo.hover-blue,
+:root .vbp-logo.hover-blue:hover {
+  --logo-body: var(--vbp-logo-hover-body);
+  --logo-base: #ec7d31;
+}
+
+/* The active page of a Pagination: Mantine always writes white on the primary
+   colour, which can be a light colour (dark mode, or a light theme colour) */
+:root .mantine-Pagination-control[data-active] {
+  color: var(--mantine-primary-color-contrast);
+}
+
+/* Same for a Chip without color or variant (on the primary colour, white
+   text); a color or variant prop sets --chip-color inline, which wins */
+:root .mantine-Chip-root {
+  --chip-color: var(--mantine-primary-color-contrast);
+}

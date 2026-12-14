@@ -69,6 +69,9 @@
   box-sizing: border-box;
   border: 0 !important;
   border-bottom: 1px solid var(--mantine-color-gray-3) !important;
+  @mixin dark {
+    border-bottom-color: var(--mantine-color-dark-4) !important;
+  }
   border-radius: 0 !important;
   margin: 0 !important;
   padding-block: 0 !important;
@@ -150,10 +153,16 @@
 
 .burgerPanel {
   border-top: 1px solid var(--mantine-color-gray-3);
+  @mixin dark {
+    border-top-color: var(--mantine-color-dark-4);
+  }
 }
 
 .burgerIcons {
   border-top: 1px solid var(--mantine-color-gray-3);
+  @mixin dark {
+    border-top-color: var(--mantine-color-dark-4);
+  }
   position: relative;
 
   /* Group grow gives four equal cells; centre the icon inside each */
